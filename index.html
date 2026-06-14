@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Colossal — Tip Anyone on Arc</title>
+    <script>
+      (function() {
+        // Prevent extension scripts or iframe environments from crashing if they attempt to redefine 'window.ethereum'
+        const originalDefineProperty = Object.defineProperty;
+        Object.defineProperty = function(obj, prop, descriptor) {
+          if (obj === window && prop === 'ethereum') {
+            try {
+              if (window.ethereum !== undefined) {
+                console.warn("Colossal: Intercepted and safe-swallowed attempt to redefine window.ethereum.");
+                if (descriptor && 'value' in descriptor) {
+                  try {
+                    window.ethereum = descriptor.value;
+                  } catch (e) {
+                    // Silently ignore if properties are write-protected
+                  }
+                }
+                return window;
+              }
+            } catch (err) {
+              console.error("Defensive window.ethereum script error:", err);
+            }
+          }
+          return originalDefineProperty.apply(this, arguments);
+        };
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+
